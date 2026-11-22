@@ -12,7 +12,6 @@
       --glow: rgba(120, 170, 255, 0.35);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; }
     body {
       background: var(--bg);
       color: #e8eefb;
@@ -20,90 +19,210 @@
       overflow-x: hidden;
     }
 
-    .hero {
-      position: relative;
-      min-height: 100vh;
-      min-height: 100svh;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      align-items: center;
+    /* Длинная полоса прокрутки, внутри неё «залипает» экран-сцена */
+    .story { position: relative; height: 950vh; }
+    .stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      height: 100svh;
       overflow: hidden;
       isolation: isolate;
     }
 
-    .hero__bg {
+    .shot {
       position: absolute;
-      inset: 0;
-      z-index: -2;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: 50% 40%;
-      animation: settle 2.4s cubic-bezier(.2,.7,.2,1) both;
+      top: 0; left: 0;
+      transform-origin: 0 0;
+      will-change: transform, opacity;
+      opacity: 0;
+      user-select: none;
+      pointer-events: none;
     }
+    .shot:first-child { opacity: 1; }
 
-    /* затемнение снизу, чтобы надпись читалась */
-    .hero::after {
+    /* затемнение снизу и по краям — кино-виньетка */
+    .stage::after {
       content: "";
       position: absolute;
       inset: 0;
-      z-index: -1;
-      background:
-        linear-gradient(to bottom, rgba(7,11,20,0) 45%, rgba(7,11,20,.55) 75%, rgba(7,11,20,.9) 100%);
+      z-index: 20;
       pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(7,11,20,0) 55%, rgba(7,11,20,.55) 100%),
+        linear-gradient(to bottom, rgba(7,11,20,0) 55%, rgba(7,11,20,.75) 100%);
     }
 
-    .hero__title {
+    .title {
+      position: absolute;
+      left: 50%;
+      bottom: clamp(24px, 6vh, 72px);
+      z-index: 30;
       width: min(1100px, 100% - 32px);
-      margin-bottom: clamp(24px, 6vh, 72px);
+      transform: translateX(-50%);
+      will-change: opacity, transform;
     }
-    .hero__title img {
+    .title img {
       display: block;
       width: 100%;
       height: auto;
       filter:
         drop-shadow(0 10px 18px rgba(0,0,0,.65))
         drop-shadow(0 0 28px var(--glow));
-      animation: rise 1.6s .4s cubic-bezier(.2,.7,.2,1) both;
     }
 
-    @keyframes settle {
-      from { transform: scale(1.08); opacity: 0; }
-      to   { transform: scale(1);    opacity: 1; }
+    .hint {
+      position: absolute;
+      left: 50%;
+      top: 22px;
+      z-index: 30;
+      transform: translateX(-50%);
+      font-size: 13px;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: rgba(220,232,255,.75);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
     }
+    .hint span {
+      width: 1px; height: 28px;
+      background: linear-gradient(to bottom, rgba(220,232,255,.8), rgba(220,232,255,0));
+      animation: drip 1.8s ease-in-out infinite;
+    }
+    @keyframes drip {
+      0%   { transform: scaleY(0); transform-origin: top; }
+      50%  { transform: scaleY(1); transform-origin: top; }
+      51%  { transform: scaleY(1); transform-origin: bottom; }
+      100% { transform: scaleY(0); transform-origin: bottom; }
+    }
+
+    .intro { animation: rise 1.6s .3s cubic-bezier(.2,.7,.2,1) both; }
     @keyframes rise {
-      from { transform: translateY(40px); opacity: 0; filter: blur(6px); }
-      to   { transform: translateY(0);    opacity: 1; }
+      from { opacity: 0; translate: 0 40px; filter: blur(6px); }
+      to   { opacity: 1; translate: 0 0; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .hero__bg, .hero__title img { animation: none; }
-    }
-
-    /* на телефоне держим людей в кадре */
-    @media (max-aspect-ratio: 1/1) {
-      .hero { justify-content: center; }
-      .hero__bg {
-        inset: auto;
-        top: 50%;
-        left: -50vw;
-        width: 200vw;
-        height: auto;
-        margin-top: -62vw;
-        -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 70%, transparent 100%);
-                mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 70%, transparent 100%);
-      }
-      .hero::after { background: none; }
-      .hero__title { margin: 62vw 0 0; }
+      .intro, .hint span { animation: none; }
     }
   </style>
 </head>
 <body>
-  <main class="hero">
-    <img class="hero__bg" src="assets/background.webp" alt="" aria-hidden="true">
-    <h1 class="hero__title">
-      <img src="assets/logo-stone.webp" alt="Джинсы 78" width="2000" height="667">
-    </h1>
+  <main class="story" id="story">
+    <div class="stage" id="stage">
+      <img class="shot" src="assets/background.webp"      alt="" width="1672" height="941">
+      <img class="shot" src="assets/scene-closer.webp"    alt="" width="1672" height="941">
+      <img class="shot" src="assets/scene-closer.webp"    alt="" width="1672" height="941">
+      <img class="shot" src="assets/scene-blonde.webp"    alt="" width="1672" height="941">
+      <img class="shot" src="assets/scene-center.webp"    alt="" width="1672" height="941">
+      <img class="shot" src="assets/scene-side-wide.webp" alt="" width="1672" height="941">
+      <img class="shot" src="assets/scene-side.webp"      alt="" width="1672" height="941">
+      <img class="shot" src="assets/background.webp"      alt="" width="1672" height="941">
+
+      <div class="hint" id="hint">Листайте<span></span></div>
+      <h1 class="title" id="title">
+        <img class="intro" src="assets/logo-stone.webp" alt="Джинсы 78" width="2000" height="667">
+      </h1>
+    </div>
   </main>
+
+  <script>
+  (function () {
+    // Камера для каждого кадра: точка на картинке (x, y — доли ширины/высоты),
+    // на которую смотрим, и приближение s. «from» — когда кадр появляется, «to» — когда уходит.
+    var SCENES = [
+      { from: { x: .50, y: .50, s: 1.00 }, to: { x: .50, y: .56, s: 1.30 } }, // общий план
+      { from: { x: .42, y: .48, s: 1.15 }, to: { x: .35, y: .40, s: 2.10 } }, // мужчина в чёрном
+      { from: { x: .55, y: .42, s: 1.85 }, to: { x: .58, y: .40, s: 2.15 } }, // женщина в белом
+      { from: { x: .50, y: .52, s: 1.10 }, to: { x: .48, y: .45, s: 1.65 } }, // блондинка
+      { from: { x: .50, y: .52, s: 1.05 }, to: { x: .50, y: .45, s: 1.55 } }, // девушка в центре
+      { from: { x: .45, y: .50, s: 1.00 }, to: { x: .51, y: .52, s: 1.25 } }, // облёт сбоку
+      { from: { x: .52, y: .52, s: 1.10 }, to: { x: .52, y: .44, s: 1.50 } }, // парень в серых
+      { from: { x: .50, y: .55, s: 1.35 }, to: { x: .50, y: .50, s: 1.00 } }  // снова общий план
+    ];
+    var IMG_W = 1672, IMG_H = 941;
+    var FADE = 0.45;            // доля отрезка, за которую новый кадр проявляется
+    var TAIL = 0.7;             // запас прокрутки на финальный отъезд камеры
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    var story = document.getElementById('story');
+    var stage = document.getElementById('stage');
+    var title = document.getElementById('title');
+    var hint  = document.getElementById('hint');
+    var shots = stage.querySelectorAll('.shot');
+    var N = SCENES.length;
+    var vw, vh, coverW, coverH, ticking = false;
+
+    function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+
+    function measure() {
+      vw = stage.clientWidth;
+      vh = stage.clientHeight;
+      var k = Math.max(vw / IMG_W, vh / IMG_H);   // как object-fit: cover
+      coverW = IMG_W * k;
+      coverH = IMG_H * k;
+      for (var i = 0; i < N; i++) {
+        shots[i].style.width = coverW + 'px';
+        shots[i].style.height = coverH + 'px';
+      }
+    }
+
+    function place(el, cam) {
+      var s = reduce ? 1 : cam.s;
+      var w = coverW * s, h = coverH * s;
+      var tx = clamp(vw / 2 - cam.x * w, vw - w, 0);
+      var ty = clamp(vh / 2 - cam.y * h, vh - h, 0);
+      el.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) scale(' + s.toFixed(4) + ')';
+    }
+
+    function render() {
+      ticking = false;
+      var max = story.offsetHeight - vh;
+      var p = max > 0 ? clamp(window.scrollY / max, 0, 1) : 0;
+      var pos = p * (N - 1 + TAIL);                // 0 … N-1+TAIL
+
+      for (var i = 0; i < N; i++) {
+        var d = pos - i;                           // <0 — кадр ещё впереди, >0 — уже позади
+        var el = shots[i];
+        var last = i === N - 1;
+        if (d <= -FADE || (!last && d > 1)) { el.style.visibility = 'hidden'; continue; }
+        el.style.visibility = 'visible';
+
+        // прозрачность: новый кадр проявляется поверх предыдущего
+        var o = i === 0 ? 1 : clamp((d + FADE) / FADE, 0, 1);
+        el.style.opacity = o.toFixed(3);
+
+        // ход камеры: от начала проявления до момента, когда кадр полностью сменился
+        var u;
+        if (i === 0) u = clamp(d, 0, 1);
+        else if (last) u = clamp((d + FADE) / (FADE + TAIL), 0, 1);
+        else u = clamp((d + FADE) / (1 + FADE), 0, 1);
+        u = ease(u);
+        var a = SCENES[i].from, b = SCENES[i].to;
+        place(el, { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), s: lerp(a.s, b.s, u) });
+      }
+
+      // надпись: видна в начале и возвращается в финале
+      var tIn  = 1 - clamp(pos / 0.35, 0, 1);
+      var tOut = clamp((pos - (N - 1)) / 0.45, 0, 1);
+      var t = Math.max(tIn, tOut);
+      title.style.opacity = t.toFixed(3);
+      title.style.transform = 'translateX(-50%) translateY(' + ((1 - t) * 30).toFixed(1) + 'px)';
+      hint.style.opacity = (1 - clamp(pos / 0.15, 0, 1)).toFixed(3);
+    }
+
+    function request() {
+      if (!ticking) { ticking = true; requestAnimationFrame(render); }
+    }
+
+    measure();
+    render();
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', function () { measure(); request(); });
+  })();
+  </script>
 </body>
 </html>
