@@ -234,7 +234,7 @@ button,input{font-family:var(--font)}
 
 /* =================== 2 · МАГАЗИНЫ (анимация «Табло») =================== */
 #stores{background:var(--page)}
-#stores .list{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(40px * var(--up));perspective:1100px}
+#stores .list{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(40px * var(--up));perspective:1100px}
 #stores .address-card{display:flex;flex-direction:column;gap:calc(16px * var(--up));background:var(--brand-gradient);color:var(--on-primary)}
 #stores .address-card{position:relative}
 #stores .info{display:flex;flex-direction:column;gap:calc(16px * var(--up))}
@@ -261,10 +261,9 @@ button,input{font-family:var(--font)}
 #stores .btn-outline:active{background:rgba(246,247,250,.08);border-color:var(--border-on-brand-pressed);color:var(--border-on-brand-pressed)}
 #stores .btn-outline[aria-disabled="true"]{border-color:var(--border-on-brand-disabled);color:var(--border-on-brand-disabled);pointer-events:none}
 #stores svg .s{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-@media (max-width:1200px){#stores .list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:901px) and (max-width:1200px){#stores .address-card:last-child:nth-child(odd){grid-column:1/-1}}
-@media (min-width:1201px){#stores .address-card:last-child:nth-child(3n+1){grid-column:1/-1}}  /* одна карточка во втором ряду — на всю ширину */  /* не влезла в ряд — растягиваем на всю ширину */
-@media (max-width:900px){#stores .list{grid-template-columns:minmax(0,1fr)}}
+/* карточки магазинов: все в один ряд или по две в ряд — одна карточка в ряду не остаётся */
+@media (max-width:1360px){#stores .list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){#stores .list{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){
   #stores .address-card{padding:20px}
 }
