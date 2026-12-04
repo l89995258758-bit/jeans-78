@@ -1141,6 +1141,9 @@ async function buildStrips() {
   });
   await Promise.all(loads);
   logoIn.appendChild(wrap); wrap.classList.add('go');
+  // ждём, пока доиграет последний слой (отражение), — только тогда экран считается загруженным
+  const last = wrap.querySelector('.ly-refl');
+  const done = new Promise(res => { last.addEventListener('animationend', res, { once: true }); setTimeout(res, 4500); });
   // слои остаются на месте: цельная картинка светлее фона сцены и давала бы вспышку в конце
   const place = () => {
     const bx = logoIn.getBoundingClientRect(), rr = logoImg.getBoundingClientRect();
@@ -1149,14 +1152,18 @@ async function buildStrips() {
     Object.assign(wrap.style, { left: (rr.left - bx.left) / k + 'px', top: (rr.top - bx.top) / k + 'px', width: rr.width / k + 'px', height: rr.height / k + 'px' });
   };
   addEventListener('resize', place, { passive: true });
+  await done;
 }
 let introDone = false;
 function showLogo() {
   if (reduced) { introDone = true; logoImg.classList.add('is-ready'); hint.classList.add('is-on'); return; }
   logoIn.classList.add('is-shown');
-  buildStrips();
   setTimeout(() => shine.classList.add('is-on'), 1350);
-  setTimeout(() => { introDone = true; hint.classList.toggle('is-on', scrollY < 4); }, 3600);
+  // «Листай вниз» появляется только когда весь первый экран загружен и анимация доиграла
+  const pageLoaded = document.readyState === 'complete' ? Promise.resolve() : new Promise(res => addEventListener('load', res, { once: true }));
+  Promise.all([buildStrips().catch(() => {}), pageLoaded]).then(() => {
+    introDone = true; hint.classList.toggle('is-on', scrollY < 4);
+  });
 }
 
 let target = 0, shown = 0, last = performance.now(), dpr = 1;
