@@ -272,6 +272,9 @@ button,input{font-family:var(--font)}
   #stores .address-card{gap:6px;padding:16px 18px}
 }
 .js #stores .address-card{opacity:0;transform:rotateX(-88deg);transform-origin:50% 0}
+#stores.done .address-card{animation-duration:0s!important;animation-delay:0s!important}
+#blog .instant,#blog .instant *,#blog .instant *::after{transition:none!important}
+#blog .route.done .sew,#blog .route.done .parcel,#blog .route.done .spb{animation-duration:0s!important;animation-delay:0s!important}
 #stores.is-visible .address-card{animation:tablo-flip 1s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--i,0) * 180ms)}
 @keyframes tablo-flip{0%{opacity:0;transform:rotateX(-88deg)}35%{opacity:1}100%{opacity:1;transform:rotateX(0)}}
 @media (prefers-reduced-motion:reduce){
@@ -1017,8 +1020,13 @@ function capFx(p, v, u, i) {
     a.textContent = String(Math.round(400 * (1 - Math.pow(1 - k, 2.2))));
   }
 }
+let lastRender = 0;
 function render(u, now) {
   const c = camAt(u);
+  // подписи догоняют своё положение плавно (≈0,3 с): при быстрой прокрутке и смене направления
+  // они не выскакивают и не пропадают за один кадр, а разворачиваются с того места, где были
+  const dtR = Math.min(.05, Math.max(0, (now - (lastRender || now)) / 1000)); lastRender = now;
+  const follow = Math.min(1, dtR * 7);
   const bs = BG_Z / (BG_Z - c.z);
   studio.style.transform = `translateX(${(-c.x * F * H / (BG_Z - c.z)).toFixed(1)}px) scale(${bs.toFixed(4)})`;
   drawFloor(c);
@@ -1028,12 +1036,15 @@ function render(u, now) {
   const hy = HORIZON * H;
   PEOPLE.forEach((p, i) => {
     const rz = p.z - c.z;
-    if (rz < .25) { p.img.style.opacity = 0; p.sh.style.opacity = 0; p.cap.style.opacity = 0; return; }
+    if (rz < .25) { p.img.style.opacity = 0; p.sh.style.opacity = 0; p.cap.style.opacity = 0; p.vs = 0; p.capBox = null; return; }
     const k = F * H / rz, ph = p.h * k, pw = ph * p.aspect;
     const sx = W / 2 + (p.x - c.x) * k, feet = hy + CAM_H * k;
     const breathe = reduced ? 1 : 1 + .004 * Math.sin(now / 1000 * 1.4 + p.phase);
     const s = ph / p.img.naturalHeight || 0;
-    const sway = reduced || i !== c.focus ? 0 : c.hold * .45 * Math.sin(now / 1000 * .9 + p.phase);   // градусы
+    const vt = i === c.focus ? c.hold : 0;
+    p.vs = reduced ? vt : (p.vs || 0) + (vt - (p.vs || 0)) * follow;
+    if (Math.abs(vt - p.vs) < .002) p.vs = vt;
+    const sway = reduced ? 0 : p.vs * .45 * Math.sin(now / 1000 * .9 + p.phase);   // градусы
     if (s) p.img.style.transform = `translate3d(${sx.toFixed(1)}px,${feet.toFixed(1)}px,0) rotate(${sway.toFixed(3)}deg) translate(${(-pw / 2).toFixed(1)}px,${(-ph * breathe).toFixed(1)}px) scale(${s.toFixed(5)},${(s * breathe).toFixed(5)})`;
     if (p.sh.naturalWidth) {
       const ss = 2 * pw / p.sh.naturalWidth * (1 + sway * .03);
@@ -1048,7 +1059,7 @@ function render(u, now) {
     p.sh.style.filter = shBlur > .2 && shs ? `blur(${(shBlur / shs).toFixed(1)}px)` : 'none';
     p.img.style.opacity = near.toFixed(3); p.sh.style.opacity = near.toFixed(3);
     p.box = {l: sx - pw / 2, t: feet - ph, r: sx + pw / 2, b: feet}; p.near = near; p.capBox = null;
-    const v = isFocus ? c.hold : 0;
+    const v = p.vs;
     if (v > .001) {
       const e = reduced ? 1 : 1 - Math.pow(1 - v, 3);   // выезд из-за героя
       const left = sx - pw / 2, gap = 24 * UP;
@@ -1081,19 +1092,27 @@ function render(u, now) {
       p.capBox = {l: x, t: y, r: x + cw, b: y + chh};
       capFx(p, v, u, i);
     }
-    p.cap.style.opacity = (reduced ? v : smooth(0, .35, v)).toFixed(3);
+    p.cap.style.opacity = (reduced ? v : smooth(0, .75, v)).toFixed(3);
   });
   // герои на заднем плане, на которые попадает подпись, растворяются, пока подпись видна
-  const f = PEOPLE[c.focus], cb = f && f.capBox;
-  if (cb && c.hold > .001) PEOPLE.forEach(p => {
-    if (p === f || !p.box) return;
-    const b = p.box, m = 8;
-    if (b.l < cb.r + m && b.r > cb.l - m && b.t < cb.b + m && b.b > cb.t - m) {
-      const o = (p.near * (1 - .92 * c.hold)).toFixed(3);
+  // насколько видимая подпись близко к герою: 1 — перекрывает, 0 — дальше 48px. Плавно, без «вспышек» на границе
+  PEOPLE.forEach(p => {
+    if (!p.box) return;
+    let dim = 0;
+    PEOPLE.forEach(q => {
+      const cb = q.capBox;
+      if (q === p || !cb || q.vs <= .001) return;
+      const b = p.box;
+      const dx = Math.max(b.l - cb.r, cb.l - b.r, 0), dy = Math.max(b.t - cb.b, cb.t - b.b, 0);
+      dim = Math.max(dim, q.vs * (1 - smooth(0, 48 * UP, Math.hypot(dx, dy))));
+    });
+    if (dim > 0) {
+      const o = (p.near * (1 - .92 * dim)).toFixed(3);
       p.img.style.opacity = o; p.sh.style.opacity = o;
     }
   });
-  drawSnow(!reduced && f && f.snow ? c.hold : 0, now);
+  const g = PEOPLE.find(p => p.snow);
+  drawSnow(!reduced && g ? g.vs || 0 : 0, now);
 }
 
 /* снег у дедушки («Утеплённые»): падает, пока камера стоит у него, и тает, когда улетает */
@@ -1246,9 +1265,18 @@ const block = document.getElementById('stores');
 if (!('IntersectionObserver' in window)) block.classList.add('is-visible');
 else {
   const storesIo = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { block.classList.add('is-visible'); storesIo.disconnect(); }
+    const r = e.boundingClientRect, top = e.rootBounds ? e.rootBounds.top : 0;
+    const passed = !e.isIntersecting && r.bottom <= top;
+    if (!e.isIntersecting && !passed) return;
+    if (passed || r.top < top) block.classList.add('done');        // листают вверх или блок проскочили — карточки сразу на месте
+    block.classList.add('is-visible'); storesIo.disconnect();
   }), {threshold: .3});
   storesIo.observe(block);
+  const sweepStores = () => {   // блок магазинов проскочили целиком — карточки сразу на месте, без переворота
+    if (block.classList.contains('is-visible')) { removeEventListener('scroll', sweepStores); return; }
+    if (block.getBoundingClientRect().bottom <= 0) { block.classList.add('done', 'is-visible'); storesIo.disconnect(); removeEventListener('scroll', sweepStores); }
+  };
+  addEventListener('scroll', sweepStores, {passive: true});
 }
 }
 </script>
@@ -1586,9 +1614,37 @@ document.getElementById('blCountries').innerHTML = C.map((c, i) => `
   </article>`).join('');
 
 const els = document.querySelectorAll('#blog .country, #blog .route');
+/* показать блок; instant — сразу в конечном виде: чтобы при прокрутке вверх ничего не выезжало и не мигало */
+function revealNow(el, instant) {
+  if (instant) {
+    el.classList.add('instant', 'done');
+    el.classList.add('in');
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('instant')));   // вернуть переходы для наведения
+  } else el.classList.add('in');
+}
 if ('IntersectionObserver' in window) {
-  const revealIo = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); revealIo.unobserve(e.target); } }), {threshold:0.25});
+  const revealIo = new IntersectionObserver(es => es.forEach(e => {
+    const r = e.boundingClientRect, top = e.rootBounds ? e.rootBounds.top : 0;
+    const passed = !e.isIntersecting && r.bottom <= top;          // блок уже выше экрана — его проскочили
+    if (!e.isIntersecting && !passed) return;                      // ещё ниже экрана — ждём
+    revealNow(e.target, passed || r.top < top);                    // пришли снизу (листают вверх) — без анимации
+    revealIo.unobserve(e.target);
+  }), {threshold:0.25});
   els.forEach(el => revealIo.observe(el));
+  // при резком переходе вниз (ссылка в меню, быстрый свайп) наблюдатель не замечает блоки, которые проскочили целиком:
+  // показываем их сразу, чтобы при возвращении вверх они уже стояли на месте
+  let pend = [...els], tick = false;
+  const sweep = () => {
+    tick = false;
+    pend = pend.filter(el => {
+      if (el.classList.contains('in')) return false;
+      if (el.getBoundingClientRect().bottom <= 0) { revealNow(el, true); revealIo.unobserve(el); return false; }
+      return true;
+    });
+    if (!pend.length) removeEventListener('scroll', onSc);
+  };
+  const onSc = () => { if (!tick) { tick = true; requestAnimationFrame(sweep); } };
+  addEventListener('scroll', onSc, {passive: true}); sweep();
 } else els.forEach(el => el.classList.add('in'));
 }
 </script>
