@@ -19,6 +19,9 @@
     de.style.setProperty('--vh-stage', (hs / 100) + 'px');
     de.classList.toggle('short-m', w0 <= 600 && h0 <= 760);                       // невысокий телефон
     de.classList.toggle('short-l', h0 <= 500 && w0 > h0);                         // телефон повёрнут горизонтально
+    de.classList.toggle('h820', w0 >= 901 && h0 <= 820);                          // невысокий широкий экран (ноутбук, планшет лёжа)
+    de.classList.toggle('h700', w0 >= 901 && h0 <= 700);
+    de.classList.toggle('h620', w0 >= 901 && h0 <= 620);
   }
   apply(true);
   addEventListener('resize', function () { apply(false); });
@@ -99,9 +102,9 @@
 @media (min-width:2400px){:root{--shell:2100px;--up:1.42}}
 @media (min-width:3000px){:root{--shell:2500px;--up:1.70}}
 @media (min-width:3600px){:root{--shell:2900px;--up:2.00}}
-@media (min-width:901px) and (max-height:820px){:root{--h1-cap:8svh}}
-@media (min-width:901px) and (max-height:700px){:root{--h1-cap:7.4svh}}
-@media (min-width:901px) and (max-height:620px){:root{--h1-cap:6.8svh}}
+html.h820{--h1-cap:calc(8 * var(--vh))}
+html.h700{--h1-cap:calc(7.4 * var(--vh))}
+html.h620{--h1-cap:calc(6.8 * var(--vh))}
 @media (max-width:600px){html.short-m{--h1-cap:calc(6 * var(--vh))}}
 html.short-l{--h1-cap:calc(9 * var(--vh))}   /* телефон, повёрнутый горизонтально */
 @media (max-width:760px){:root{--gutter:16px;--head-h:56px}}
@@ -385,11 +388,11 @@ button,input{font-family:var(--font)}
   #looks .cats ul{margin-top:0}
   #looks .cats li{font-size:var(--fs-small)}
 }
-@media (min-width:901px) and (max-height:700px){#looks .avg-value{font-size:clamp(2.125rem,1.2rem + 2.2vw,4rem)}}
+@media (min-width:901px){.h700 #looks .avg-value{font-size:clamp(2.125rem,1.2rem + 2.2vw,4rem)}}
 @media (min-width:701px) and (max-width:1000px){#looks .track{--gap:42vw}}
-@media (min-width:901px) and (max-height:820px){#looks .slide{--base:calc(74 * var(--vh));--top-space:175px}}
-@media (min-width:901px) and (max-height:700px){#looks .slide{--base:calc(72 * var(--vh));--floor:calc(9.5 * var(--vh))}#looks .dots{bottom:calc(2.5 * var(--vh))}}
-@media (min-width:901px) and (max-height:620px){#looks .slide{--base:calc(70 * var(--vh))}#looks .arrow{--size:52px}}
+@media (min-width:901px){.h820 #looks .slide{--base:calc(74 * var(--vh));--top-space:175px}}
+@media (min-width:901px){.h700 #looks .slide{--base:calc(72 * var(--vh));--floor:calc(9.5 * var(--vh))}.h700 #looks .dots{bottom:calc(2.5 * var(--vh))}}
+@media (min-width:901px){.h620 #looks .slide{--base:calc(70 * var(--vh))}.h620 #looks .arrow{--size:52px}}
 @media (max-width:700px){
   #looks .bg{height:94%}
   #looks .slide{--base:min(calc(64 * var(--vh)),150vw);--floor:calc(11.6 * var(--vh))}
@@ -572,9 +575,9 @@ button,input{font-family:var(--font)}
   #blog .lbl{font-size:40px;stroke-width:9px}#blog .lbl.s{display:none}
   #blog .stitch{stroke-width:4}#blog .pt,#blog .halo{r:15px}
 }
-@media (min-width:901px) and (max-height:820px){#blog .fig{height:min(38vw,50svh)}}
-@media (min-width:901px) and (max-height:700px){#blog .fig{height:min(38vw,44svh)}}
-@media (min-width:901px) and (max-height:620px){#blog .fig{height:min(38vw,40svh)}}
+@media (min-width:901px){.h820 #blog .fig{height:min(38vw,calc(50 * var(--vh)))}}
+@media (min-width:901px){.h700 #blog .fig{height:min(38vw,calc(44 * var(--vh)))}}
+@media (min-width:901px){.h620 #blog .fig{height:min(38vw,calc(40 * var(--vh)))}}
 @media (max-width:1200px){#blog .photo,#blog .tag{box-shadow:none}}
 #blog .route.paused *{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){
@@ -872,13 +875,15 @@ function sync() {
 }
 /* кнопка «Наверх»: видна после первого экрана; прячется, пока на экране карусель (там внизу свои стрелки) */
 const toTop = document.getElementById('toTop'), looks = document.getElementById('lkStage');
-let looksOn = false;
+let looksOn = false, storesOn = false;
 if ('IntersectionObserver' in window) {
   const topIo = new IntersectionObserver(es => es.forEach(e => {
     looksOn = e.intersectionRatio > .2;
     syncTop();
   }), {threshold: [0, .2, .5]});
   topIo.observe(looks);
+  // на телефоне кнопка не ложится поверх кнопок с телефонами в карточках магазинов
+  new IntersectionObserver(([e]) => { storesOn = e.isIntersecting; syncTop(); }).observe(document.getElementById('storeList'));
 }
 // на телефоне кнопка появляется, только когда листают вверх, — чтобы не закрывать телефоны и текст при чтении
 let lastY = scrollY, goingUp = false;
@@ -886,7 +891,7 @@ function syncTop() {
   const y = scrollY;
   if (Math.abs(y - lastY) > 6) { goingUp = y < lastY; lastY = y; }
   const phone = innerWidth <= 760;
-  toTop.classList.toggle('is-on', y > story.offsetHeight - innerHeight && !looksOn && (!phone || goingUp || y + innerHeight >= document.documentElement.scrollHeight - 4));
+  toTop.classList.toggle('is-on', y > story.offsetHeight - innerHeight && !looksOn && !(phone && storesOn) && (!phone || goingUp || y + innerHeight >= document.documentElement.scrollHeight - 4));
 }
 toTop.addEventListener('click', () => { setOpen(false); scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); });
 // меню на телефоне закрывается по нажатию мимо него
