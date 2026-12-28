@@ -1,0 +1,41 @@
+/* палитра: Figma, 01 — Colors, фрейм «Сайт», блок «Основной фон»; радиусы и тень: 03 — Effects */
+#origin{color-scheme:light;--bg:#c5c1bd;--text:#1d1917;--text-2:#4c4a4a;--plate:linear-gradient(180deg,#fdf9f9 0%,#e7e6e6 100%);--dark:#3a3a3a;--light:#f5f5f5;
+--r-s:4px;--r-m:6px;--r-l:8px;--shadow-small:0 2px 8px rgb(0 0 0/.25)}
+
+/* Размеры текста: 375 / 1440 / максимум. Единица cqw — ширина блока: на сайте, где блок во всё окно, она равна vw */
+#origin .stage{container-type:inline-size;transform-origin:0 0}
+#origin .from{--shell:1440px;--up:1;
+ --title:clamp(2.125rem,1.553rem + 2.44cqw,5.3125rem);   /* 34 / 60 / 85 */
+ --lead:clamp(1.25rem,1.074rem + .751cqw,2.25rem);       /* 20 / 28 / 36 */
+ --body:clamp(1rem,.956rem + .188cqw,1.25rem);           /* 16 / 18 / 20 */
+ --note:clamp(.75rem,.669rem + .345cqw,1.25rem);         /* подписи на карте: 12 / 16 / 20 */
+ 
+ width:min(var(--shell),calc(100% - 2*var(--side)));margin:auto;padding-block:var(--air)}
+@container (min-width:1600px){#origin .from{--shell:1560px;--up:1.06}}
+@container (min-width:1920px){#origin .from{--shell:1760px;--up:1.18}}
+@container (min-width:2400px){#origin .from{--shell:2100px;--up:1.42}}
+@container (min-width:3000px){#origin .from{--shell:2500px;--up:1.7}}
+@container (min-width:3600px){#origin .from{--shell:2900px;--up:2}}
+#origin h2{margin:0;font-weight:300;font-size:var(--title);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+#origin .head p{margin:.6em 0 0;max-width:65ch;font-size:var(--lead);line-height:1.4;color:var(--text-2);text-wrap:pretty}
+/* чипы-подписи: без тени, наведения и нажатия */
+#origin .lands{display:flex;flex-wrap:wrap;gap:calc(8px*var(--up));margin:calc(24px*var(--up)) 0;padding:0;list-style:none;font-size:var(--body);line-height:1.5;cursor:default}
+#origin .lands li{display:flex;align-items:center;gap:.5em;padding:.25em .9em;border-radius:var(--r-chip);background:#e7e6e6}
+#origin .lands li::before{content:"";width:.5em;height:.5em;border-radius:50%;background:var(--dark)}
+#origin .map{position:relative;border-radius:var(--r-panel);background:var(--plate);box-shadow:var(--shadow-small);overflow:clip}
+@container (max-width:1200px){#origin .map{box-shadow:none}}
+@container (max-width:640px){#origin .lands{margin:20px 0 16px}}
+/* низкие ноутбуки: ширины хватает, высоты нет */
+@media (min-width:901px) and (max-height:820px){#origin .from{--lead:var(--body)}#origin .head p{max-width:80ch}#origin .lands{margin:14px 0}}
+@media (min-width:901px) and (max-height:700px){#origin .from{--title:clamp(2.125rem,1.7rem + 1.2cqw,3rem)}#origin .lands{margin:12px 0}}
+@media (max-width:600px) and (max-height:760px){#origin .from{}#origin .lands{margin:16px 0 12px}}
+#origin .map svg{display:block;width:100%;height:auto}
+/* светлая подложка, чтобы пунктир читался и на тёмных странах */
+#origin .st{fill:none;stroke:var(--dark);stroke-width:2;stroke-dasharray:8 5}
+#origin .st.lo{stroke:var(--light);stroke-width:5}
+#origin .mk{fill:none;stroke:#fff;stroke-width:12;stroke-dasharray:1;animation:sew 1.6s calc(.2s + var(--i)*.2s) cubic-bezier(.45,0,.2,1) backwards}
+@keyframes sew{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#origin .name{position:absolute;transform:translate(-50%,-50%);font-weight:500;font-size:var(--note);line-height:1.5;white-space:nowrap;text-shadow:0 0 3px #f5f5f5,0 0 3px #f5f5f5,0 0 3px #f5f5f5,0 0 3px #f5f5f5,0 0 3px #f5f5f5,0 0 8px #f5f5f5,0 0 8px #f5f5f5}
+#origin .name.in{color:var(--light);text-shadow:none}
+#origin .name.spb{font-size:calc(var(--note)*1.15)}
+#origin{background:var(--bg);color:var(--text)}
