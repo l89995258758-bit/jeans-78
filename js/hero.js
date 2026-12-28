@@ -3,7 +3,7 @@
 const NAME = 'ДЖИНСЫ 78';                               // большая надпись на стене за парнем
 const FACE = "'Sofia Sans Extra Condensed'", WEIGHT = 200;  // шрифт и толщина названия
 const BIG = window.HERO_CAPTIONS;
-const CATALOG = '#catalog';                                      // адрес каталога: если вписать, в конце журнала появится кнопка
+const LEFT = [.40, 1.0], RIGHT = [1.05, 1.08];                // журнал: насколько левая страница бледнее и насколько правая ярче и контрастнее
 const SMOOTH = .14;                                      // плавность: меньше — мягче
 const SRC = window.HERO_IMAGES;
 // сценарий скролла в высотах экрана: молния, полёт к журналу, перелистывания
@@ -168,7 +168,7 @@ async function makeMagazine(canvas) {
     vec2 px=mix(view.xy+vP.xy*k*view.z*vec2(1.,-1.),pinView.xy+pin*pinView.z,pinView.w); gl_Position=vec4(px.x/res.x*2.-1.,1.-px.y/res.y*2.,-vP.z*.2,1.); }`;
   const FS2 = `#version 300 es
   precision highp float; in vec3 vP,vN,vO; in vec2 vT; out vec4 col;
-  uniform sampler2D front,back; uniform vec3 lamp; uniform vec4 cover; uniform float mode,alpha,gloss,lock;
+  uniform sampler2D front,back; uniform vec3 lamp; uniform vec4 cover; uniform float mode,alpha,gloss,lock; uniform vec2 toned,leftTone,rightTone;
   void main(){
     if(mode>1.5){ vec2 d=abs(vO.xy-vec2(0.,-.03))-vec2(cover.z,.571); float r=length(max(d,0.)); col=vec4(0.,0.,0.,(.30*exp(-r*r*420.)+.15*exp(-r*r*70.))*alpha); return; }
     vec3 N=normalize(vN),V=normalize(vec3(0.,0.,5.)-vP); float face=dot(N,V); bool isF=face>0.; if(!isF)N=-N;
@@ -178,6 +178,10 @@ async function makeMagazine(canvas) {
     if(mode>.5){ a=vec3(.62,.61,.60)*(.72+.28*step(.5,fract(vT.x*9.))); b=a; }
     float diff=max(dot(N,L),0.), dist=length(lamp.xy-vP.xy);
     float light=.68+.38*diff+.16*exp(-dist*dist*1.6);
+    // акцент на правой странице: левая уходит в дымку (и фон, и текст), правая чуть ярче
+    float on=(isF?toned.x:toned.y)*(1.-lock)*(1.-step(.5,mode));
+    vec3 soft=mix(a,vec3(.470,.448,.436),leftTone.x)*leftTone.y, bold=clamp((a-.5)*rightTone.y+.5,0.,1.)*rightTone.x;
+    a=mix(a,isF?bold:soft,on);
     a=mix(a,a*.8+b*.2,.35*(1.-abs(face)));                       // бумага чуть просвечивает на изгибе
     float u=vT.x; light*=1.-.46*exp(-u/.045)-.14*exp(-u/.16);     // тень у корешка
     // тень от листа, который сейчас переворачивается
@@ -264,6 +268,7 @@ async function makeMagazine(canvas) {
     leaves.forEach(([a, b], i) => {
       gl.uniform4f(u('cover'), ...(i === moving ? [0, 0, 1, 0] : shadow));
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx[a]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tx[b]);
+      gl.uniform2f(u('toned'), i ? 1 : 0, i < leaves.length - 1 ? 1 : 0); gl.uniform2fv(u('leftTone'), LEFT); gl.uniform2fv(u('rightTone'), RIGHT);
       if (pv.lock > 0) setPin(ts[i] > .5);
       bend(ts[i], lvl(i, ts[i]), fold); paint();
     });
@@ -408,7 +413,7 @@ async function start() {
 
   // полёт к журналу. До m=.55 камера просто приближается к журналу в руках парня; затем этот же журнал
   // (объёмная модель лежит точно поверх сфотографированного) отделяется от погасшей сцены и поворачивается к нам
-  const shadeEl = document.getElementById('shade'), pagesEl = document.getElementById('pages'), goEl = document.getElementById('go');
+  const shadeEl = document.getElementById('shade'), pagesEl = document.getElementById('pages');
   let magazine = null, corner = 0; const mix = (a, b, t) => a + (b - a) * t;
   function approach(at) {                                // положение камеры
     const { W, H, photo: f, tall } = g, m = clamp((at - FLY[0]) / FLY[1], 0, 1), kp = f.h / 1111, e = smooth(0, .56, m);
@@ -418,14 +423,13 @@ async function start() {
   function fly(at) {
     const { W, H, dpr, photo: f, tall, view: V } = g, m = clamp((at - FLY[0]) / FLY[1], 0, 1), kp = f.h / 1111;
     const px = kp * V.z, ox = f.x * V.z + V.x, oy = f.y * V.z + V.y, turn = smooth(.64, .98, m), s0 = 296 * px / (8 / 7) * 1.1;
-    const s1 = tall ? Math.min(W * .93, H * .74 / (8 / 7)) : Math.min(W * .455, H * .86 / (8 / 7)), x1 = tall ? (W - s1) / 2 : W / 2;
+    const s1 = tall ? Math.min(W * .93, H * .72 / (8 / 7)) : Math.min(W * .455, Math.min(H * .80, H - 176) / (8 / 7)), x1 = tall ? (W - s1) / 2 : W / 2;
     const x = mix(ox + 857 * px, x1, turn), y = mix(oy + 761 * px, H * .5, turn), s = mix(s0, s1, turn);
     shadeEl.style.opacity = smooth(.57, .70, m); cloth.style.visibility = metal.style.visibility = m > .72 ? 'hidden' : '';
     const flips = [0, 1, 2].map(i => smooth(.10, .90, clamp((at - FLIP[0]) / FLIP[1] - i * 1.12, 0, 1)));
     const next = flips.findIndex(t => t < .001); if (next >= 0 && (next === 0 || flips[next - 1] > .999)) flips[next] = corner * .2;
     magazine({ W, H, dpr, x, y, scale: s, ry: Math.PI * (1 - turn), roll: -.27 * (1 - turn), tilt: .5 * (1 - turn), fold: .5 * (1 - turn), alpha: smooth(.52, .60, m), flips, lamp,
       pin: { x: ox, y: oy, k: px, lock: 1 - smooth(.62, .80, m) } });
-    goEl.hidden = !(CATALOG && flips[2] > .99);
     stage.style.cursor = m > .99 ? 'pointer' : '';
   }
 
@@ -457,7 +461,6 @@ async function start() {
   stage.addEventListener('click', e => { if (!magazine || now < FLY[0] + FLY[1] || e.target.closest('a')) return;
     const dir = e.clientX > innerWidth * (g.tall ? .35 : .5) ? 1 : -1, i = clamp(Math.round((now - FLIP[0]) / (FLIP[1] * 1.12)) + dir, 0, 3), to = i ? FLIP[0] + FLIP[1] * (1.12 * i - .12) + .04 : FLIP[0] - .15;
     scrollTo({ top: hero.offsetTop + to / TOTAL * (hero.offsetHeight - g.H), behavior: calm.matches ? 'auto' : 'smooth' }); });
-  if (CATALOG) goEl.href = CATALOG;
   layout(); tick(performance.now());
   try { magazine = await makeMagazine(pagesEl); } catch (e) { console.error(e); }
   if (!magazine) document.getElementById('hero-root').classList.add('short');

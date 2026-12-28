@@ -1,5 +1,5 @@
 /* палитра: Figma, 01 — Colors, фрейм «Сайт», блок «Дополнительный фон» */
-#shops{color-scheme:light;--bg:#88827f;--text:#1f1a17;--text-2:#363333;--plate:linear-gradient(180deg,#f5f5f5 0%,#d5d3d3 100%);--icon-bg:#ccc2bb;--dark:#3a3a3a;--light:#f5f5f5;
+#shops{color-scheme:light;--bg:#88827f;--text:#1d1917;--text-2:#4c4a4a;--on-bg:#f8f8f8;--plate:linear-gradient(180deg,#f5f5f5 0%,#d5d3d3 100%);--icon-bg:#c8c6c4;--dark:#3a3a3a;--light:#f5f5f5;
 --r-s:4px;--r-m:6px;--r-l:8px;--shadow-small:0 2px 8px rgb(0 0 0/.25)}
 
 #shops .stage{container-type:inline-size;transform-origin:0 0}
@@ -74,6 +74,6 @@ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;width:min(va
 #shops .map svg{transition:transform .3s,color .2s}#shops .map:hover svg{transform:translate(2px,-2px)}
 @keyframes ring{20%,60%{transform:rotate(-14deg)}40%,80%{transform:rotate(14deg)}}
 #shops{background:var(--bg);color:var(--text);overflow:clip;padding-block:var(--air)}
-#shops .title{width:min(var(--shell),calc(100% - 2*var(--side)));margin:0 auto var(--title-gap)}
+#shops .title{width:min(var(--shell),calc(100% - 2*var(--side)));margin:0 auto var(--title-gap);color:var(--on-bg)}
 #shops .metro{line-height:1.45}
 #shops a:focus-visible{outline:2px solid var(--text);outline-offset:3px;border-radius:2px}

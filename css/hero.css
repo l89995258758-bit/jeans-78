@@ -22,8 +22,6 @@
 @media(max-width:380px){#hero-root .name .kick{letter-spacing:0}}
 #hero-root #shade{position:absolute;inset:0;opacity:0;background:var(--bg-page);pointer-events:none}
 #hero-root .text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#hero-root .go{position:absolute;left:50%;bottom:calc(100lvh - 100svh + clamp(16px,3vh,32px));font-size:var(--fs-text);white-space:nowrap;transform:translateX(-50%);padding:12px 28px;border-radius:var(--r-control);background:#3a3a3a;color:inherit;font-weight:500;text-decoration:none}
-#hero-root .go[hidden]{display:none}
 /* Запасной вид, если WebGL недоступен: фото и текст без анимации */
 #hero-root.plain .hero,#hero-root.short .hero{height:360vh}
 #hero-root.plain .hero{height:100vh}
@@ -32,8 +30,6 @@
 #hero-root.plain .stage::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 30%,#0B0C0E 92%)}
 #hero-root.plain .name{z-index:1}
 #hero-root{color:var(--text-primary);background:var(--bg-page)}
-#hero-root .go{z-index:2}
 #hero-root .name{left:var(--side)}
-@media(min-aspect-ratio:9/10){#hero-root .go{padding:7px 24px;bottom:calc(100lvh - 100svh + 1.1vh)}}
-#hero-root .go:hover{background:#1f1a17}
-#hero-root .go:focus-visible{outline:2px solid #f5f5f5;outline-offset:3px}
+/* тень под журналом тает раньше, чем кончается экран */
+#hero-root #pages{-webkit-mask-image:linear-gradient(#000 88%,rgb(0 0 0/.75) 91%,rgb(0 0 0/.3) 95%,transparent 99%);mask-image:linear-gradient(#000 88%,rgb(0 0 0/.75) 91%,rgb(0 0 0/.3) 95%,transparent 99%)}

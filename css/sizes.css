@@ -1,5 +1,5 @@
 /* Шрифт Manrope. Цвета с фрейма «Сайт», скругление 10px */
-#sizes{color-scheme:light;--bg:#C5C1BD;--bg2:#898786;--text:#1D1917;--text2:#4C4A4A;--dark:#3A3A3A;--light:#F5F5F5;--card:linear-gradient(#F5F5F5,#C6C4C4);--r:var(--r-control);--line:rgb(58 58 58/.14);--pad:clamp(1rem,4vw,3.5rem);
+#sizes{color-scheme:light;--bg:#C5C1BD;--bg2:#88827f;--text:#1D1917;--text2:#4C4A4A;--dark:#3A3A3A;--light:#F5F5F5;--card:linear-gradient(#F5F5F5,#C6C4C4);--r:var(--r-control);--line:rgb(58 58 58/.14);--pad:clamp(1rem,4vw,3.5rem);
   /* размеры текста: 375 px / 1440 px / максимум; в формуле всегда есть rem, чтобы работало увеличение страницы */
   --h1:clamp(2.125rem,1.553rem + 2.441vw,5.3125rem); /* 34 / 60 / 85 */
   --h2:clamp(1.25rem,1.074rem + 0.751vw,2.25rem); /* 20 / 28 / 36 */
@@ -57,13 +57,16 @@
 @media(max-width:600px){#sizes th,#sizes td{padding:.5625rem .375rem}}
 
 /* мерки */
-#sizes .how{background:var(--bg2)}
+#sizes .how{color:#f2f2f2;padding-block:calc(var(--melt)*.8) calc(var(--air)*.5);background:linear-gradient(180deg,#c5c1bd calc(var(--melt)*0),#c3bfbb calc(var(--melt)*0.12),#bcb8b4 calc(var(--melt)*0.25),#b2aeab calc(var(--melt)*0.38),#a7a4a2 calc(var(--melt)*0.5),#9c9a98 calc(var(--melt)*0.62),#92908f calc(var(--melt)*0.75),#8b8988 calc(var(--melt)*0.88),#88827f calc(var(--melt)*1))}
 #sizes .how .in{padding-block:calc(clamp(1.75rem,3.4vw,2.75rem)*var(--up));display:grid;grid-template-columns:minmax(0,calc(12.5rem*var(--up))) minmax(0,1fr);gap:1.125rem clamp(1.75rem,5vw,4rem);align-items:center}
 #sizes .how svg{width:100%;height:auto;display:block}
 #sizes .how p{margin:0 0 .625rem;max-width:65ch}
 #sizes .how p:last-child{margin:0}
 @media(max-width:760px){#sizes .duo,#sizes .how .in{grid-template-columns:minmax(0,1fr)}#sizes .how svg{max-width:8.75rem}}
 /* низкие экраны: телефон боком, маленький ноутбук */
-@media(max-height:620px){#sizes .top .in{padding-block:1rem .75rem}#sizes .find .in{padding-bottom:1rem}}
-#sizes{background:var(--bg);color:var(--text);font-size:var(--body)}
+@media(max-height:620px){#sizes .top .in{padding-block:calc(var(--head) + 1.5rem) .75rem}#sizes .find .in{padding-bottom:1rem}}
+#sizes{background:linear-gradient(180deg,#88827f calc(var(--melt)*0),#8a8581 calc(var(--melt)*0.12),#928c89 calc(var(--melt)*0.25),#9c9693 calc(var(--melt)*0.38),#a6a29e calc(var(--melt)*0.5),#b1ada9 calc(var(--melt)*0.62),#bbb7b3 calc(var(--melt)*0.75),#c3bebb calc(var(--melt)*0.88),#c5c1bd calc(var(--melt)*1));color:var(--text);font-size:var(--body)}
 #sizes .title{margin:0}
+#sizes thead th:nth-child(4){text-wrap:balance}
+@media(max-width:600px){#sizes thead th{font-size:.8125rem}#sizes .card{padding-inline:10px}#sizes .card h3,#sizes .note{padding-inline:6px}}
+#sizes .how h3{color:#f8f8f8}
