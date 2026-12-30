@@ -12,7 +12,7 @@
   --r-chip:999px;    /* подписи-чипы */
   /* общая сетка */
   --shell:1440px;--up:1;--side:clamp(16px,.5px + 4.13vw,60px);
-  --head:calc(64px*var(--up));--air:clamp(112px,84px + 7.4vw,208px);--melt:clamp(72px,8vw,140px);--title-gap:clamp(20px,14px + 1.6vw,40px);
+  --head:calc(64px*var(--up));--air:clamp(112px,84px + 7.4vw,208px);--title-gap:clamp(20px,14px + 1.6vw,40px);
   --title:clamp(2.125rem,1.553rem + 2.44vw,5.3125rem)}
 @media(min-width:1600px){:root{--shell:1560px;--up:1.06}}
 @media(min-width:1920px){:root{--shell:1760px;--up:1.18}}

@@ -3,7 +3,7 @@
 const NAME = 'ДЖИНСЫ 78';                               // большая надпись на стене за парнем
 const FACE = "'Sofia Sans Extra Condensed'", WEIGHT = 200;  // шрифт и толщина названия
 const BIG = window.HERO_CAPTIONS;
-const LEFT = [.20, 1.0], RIGHT = [.95, 1.0];                // журнал: насколько левая страница бледнее; яркость и контраст правой
+const LEFT = [.20, 1.08], RIGHT = [.95, 1.0];                // журнал: левая: насколько приглушён фон, яркость текста; правая: яркость, контраст
 const SMOOTH = .14;                                      // плавность: меньше — мягче
 const SRC = window.HERO_IMAGES;
 // сценарий скролла в высотах экрана: молния, полёт к журналу. Высота .hero в hero.css = (TOTAL + 1) × 100lvh
@@ -179,9 +179,9 @@ async function makeMagazine(canvas) {
     if(mode>.5){ a=vec3(.62,.61,.60)*(.72+.28*step(.5,fract(vT.x*9.))); b=a; }
     float diff=max(dot(N,L),0.), dist=length(lamp.xy-vP.xy);
     float light=.68+.38*diff+.16*exp(-dist*dist*1.6);
-    // акцент на правой странице: левая чуть приглушена (и фон, и текст)
+    // акцент на правой странице: у левой приглушён фон, а текст (светлые точки) остаётся ярким
     float on=(isF?toned.x:toned.y)*(1.-lock)*(1.-step(.5,mode));
-    vec3 soft=mix(a,vec3(.470,.448,.436),leftTone.x)*leftTone.y, bold=clamp((a-.5)*rightTone.y+.5,0.,1.)*rightTone.x;
+    float ink=smoothstep(.40,.64,a.g); vec3 soft=mix(a,vec3(.470,.448,.436),leftTone.x*(1.-ink))*mix(1.,leftTone.y,ink), bold=clamp((a-.5)*rightTone.y+.5,0.,1.)*rightTone.x;
     a=mix(a,isF?bold:soft,on);
     a=mix(a,a*.8+b*.2,.35*(1.-abs(face)));                       // бумага чуть просвечивает на изгибе
     float u=vT.x; light*=1.-.46*exp(-u/.045)-.14*exp(-u/.16);     // тень у корешка

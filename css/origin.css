@@ -38,5 +38,4 @@
 #origin .name{position:absolute;transform:translate(-50%,-50%);font-weight:500;font-size:var(--note);line-height:1.5;white-space:nowrap;text-shadow:0 0 3px #f5f5f5,0 0 3px #f5f5f5,0 0 3px #f5f5f5,0 0 3px #f5f5f5,0 0 3px #f5f5f5,0 0 8px #f5f5f5,0 0 8px #f5f5f5}
 #origin .name.in{color:var(--light);text-shadow:none}
 #origin .name.spb{font-size:calc(var(--note)*1.15)}
-/* цвет перетекает из соседних блоков */
-#origin{background:linear-gradient(180deg,#88827f calc(var(--melt)*0),#8a8581 calc(var(--melt)*0.12),#928c89 calc(var(--melt)*0.25),#9c9693 calc(var(--melt)*0.38),#a6a29e calc(var(--melt)*0.5),#b1ada9 calc(var(--melt)*0.62),#bbb7b3 calc(var(--melt)*0.75),#c3bebb calc(var(--melt)*0.88),#c5c1bd calc(var(--melt)*1),#c5c1bd calc(100% - var(--melt)*1),#c3bebb calc(100% - var(--melt)*0.88),#bbb7b3 calc(100% - var(--melt)*0.75),#b1ada9 calc(100% - var(--melt)*0.62),#a6a29e calc(100% - var(--melt)*0.5),#9c9693 calc(100% - var(--melt)*0.38),#928c89 calc(100% - var(--melt)*0.25),#8a8581 calc(100% - var(--melt)*0.12),#88827f calc(100% - var(--melt)*0));color:var(--text)}
+#origin{background:var(--bg);color:var(--text)}
