@@ -3,11 +3,12 @@
 const NAME = 'ДЖИНСЫ 78';                               // большая надпись на стене за парнем
 const FACE = "'Sofia Sans Extra Condensed'", WEIGHT = 200;  // шрифт и толщина названия
 const BIG = window.HERO_CAPTIONS;
-const LEFT = [.40, 1.0], RIGHT = [1.05, 1.08];                // журнал: насколько левая страница бледнее и насколько правая ярче и контрастнее
+const LEFT = [.20, 1.0], RIGHT = [.95, 1.0];                // журнал: насколько левая страница бледнее; яркость и контраст правой
 const SMOOTH = .14;                                      // плавность: меньше — мягче
 const SRC = window.HERO_IMAGES;
-// сценарий скролла в высотах экрана: молния, полёт к журналу, перелистывания
-const ZIP = 2.6, FLY = [2.7, 2.1], FLIP = [4.95, .85], TOTAL = 8;
+// сценарий скролла в высотах экрана: молния, полёт к журналу. Высота .hero в hero.css = (TOTAL + 1) × 100lvh
+const ZIP = 2.6, FLY = [2.7, 2.1], TOTAL = 5;
+const TURN = 900, LAST = 3;                              // журнал листается стрелками: время одного листа в мс, последний разворот
 
 const hero = document.getElementById('hero'), title = document.getElementById('name'), cloth = document.getElementById('cloth'), metal = document.getElementById('metal');
 const gl = cloth.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: false });
@@ -178,7 +179,7 @@ async function makeMagazine(canvas) {
     if(mode>.5){ a=vec3(.62,.61,.60)*(.72+.28*step(.5,fract(vT.x*9.))); b=a; }
     float diff=max(dot(N,L),0.), dist=length(lamp.xy-vP.xy);
     float light=.68+.38*diff+.16*exp(-dist*dist*1.6);
-    // акцент на правой странице: левая уходит в дымку (и фон, и текст), правая чуть ярче
+    // акцент на правой странице: левая чуть приглушена (и фон, и текст)
     float on=(isF?toned.x:toned.y)*(1.-lock)*(1.-step(.5,mode));
     vec3 soft=mix(a,vec3(.470,.448,.436),leftTone.x)*leftTone.y, bold=clamp((a-.5)*rightTone.y+.5,0.,1.)*rightTone.x;
     a=mix(a,isF?bold:soft,on);
@@ -414,7 +415,12 @@ async function start() {
   // полёт к журналу. До m=.55 камера просто приближается к журналу в руках парня; затем этот же журнал
   // (объёмная модель лежит точно поверх сфотографированного) отделяется от погасшей сцены и поворачивается к нам
   const shadeEl = document.getElementById('shade'), pagesEl = document.getElementById('pages');
-  let magazine = null, corner = 0; const mix = (a, b, t) => a + (b - a) * t;
+  let magazine = null, corner = 0, spread = 0, leaf = 0; const mix = (a, b, t) => a + (b - a) * t;
+  const navEl = document.getElementById('mag-nav'), prevEl = document.getElementById('mag-prev'), nextEl = document.getElementById('mag-next'), dots = [...navEl.querySelectorAll('.mag-dots button')];
+  function controls(on, edge) {                          // стрелки стоят под журналом, посередине свободного места
+    navEl.classList.toggle('on', on); const h = navEl.offsetHeight, free = g.H - edge - h;
+    navEl.style.top = `${edge + (g.tall ? Math.min(32, free / 2) : free * .5)}px`;
+  }
   function approach(at) {                                // положение камеры
     const { W, H, photo: f, tall } = g, m = clamp((at - FLY[0]) / FLY[1], 0, 1), kp = f.h / 1111, e = smooth(0, .56, m);
     const z1 = Math.max(Math.min(H * .80 / (368 * kp), W * .92 / (530 * kp)), 1.35), z = Math.pow(z1, e), way = z1 > 1 ? (z - 1) / (z1 - 1) : e;
@@ -423,18 +429,22 @@ async function start() {
   function fly(at) {
     const { W, H, dpr, photo: f, tall, view: V } = g, m = clamp((at - FLY[0]) / FLY[1], 0, 1), kp = f.h / 1111;
     const px = kp * V.z, ox = f.x * V.z + V.x, oy = f.y * V.z + V.y, turn = smooth(.64, .98, m), s0 = 296 * px / (8 / 7) * 1.1;
-    const s1 = tall ? Math.min(W * .93, H * .72 / (8 / 7)) : Math.min(W * .455, Math.min(H * .80, H - 176) / (8 / 7)), x1 = tall ? (W - s1) / 2 : W / 2;
+    const s1 = tall ? Math.min(W * .93, H * .72 / (8 / 7)) : Math.min(W * .455, Math.min(H * .82, H - 148) / (8 / 7)), x1 = tall ? (W - s1) / 2 : W / 2;
     const x = mix(ox + 857 * px, x1, turn), y = mix(oy + 761 * px, H * .5, turn), s = mix(s0, s1, turn);
     shadeEl.style.opacity = smooth(.57, .70, m); cloth.style.visibility = metal.style.visibility = m > .72 ? 'hidden' : '';
-    const flips = [0, 1, 2].map(i => smooth(.10, .90, clamp((at - FLIP[0]) / FLIP[1] - i * 1.12, 0, 1)));
-    const next = flips.findIndex(t => t < .001); if (next >= 0 && (next === 0 || flips[next - 1] > .999)) flips[next] = corner * .2;
+    // если вернуться вверх, журнал сам складывается на первый разворот
+    if (m < .8 && spread + leaf) { leaf = spread = 0; marks(); }
+    const shown = leaf * smooth(.82, .99, m), flips = [0, 1, 2].map(i => smooth(0, 1, clamp(shown - i, 0, 1)));
+    if (leaf === spread && spread < LAST) flips[spread] = corner * .2;
+    controls(m > .985, H * .5 + s1 * 4 / 7);
     magazine({ W, H, dpr, x, y, scale: s, ry: Math.PI * (1 - turn), roll: -.27 * (1 - turn), tilt: .5 * (1 - turn), fold: .5 * (1 - turn), alpha: smooth(.52, .60, m), flips, lamp,
       pin: { x: ox, y: oy, k: px, lock: 1 - smooth(.62, .80, m) } });
     stage.style.cursor = m > .99 ? 'pointer' : '';
   }
 
   let drawn = -1, now = null, raf = 0;
-  const goal = () => { const top = -hero.getBoundingClientRect().top, span = Math.max(1, hero.offsetHeight - g.H); return clamp(top / span, 0, 1) * (document.getElementById('hero-root').classList.contains('short') ? ZIP : TOTAL); };
+  const stage = document.getElementById('stage'), headEl = document.getElementById('site-head');   // сцена начинается под меню
+  const goal = () => { const top = headEl.offsetHeight - hero.getBoundingClientRect().top, span = Math.max(1, hero.offsetHeight - g.H); return clamp(top / span, 0, 1) * (document.getElementById('hero-root').classList.contains('short') ? ZIP : TOTAL); };
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   // лампа идёт за курсором, а без него держится у бегунка
   let lamp = { x: 0, y: 0 }, mouse = null, oldS = null, time = 0;
@@ -444,23 +454,29 @@ async function start() {
     now = now === null || calm.matches || Math.abs(to - now) < .0004 ? to : now + (to - now) * SMOOTH;
     const p = clamp(now / ZIP, 0, 1), inMag = now > FLY[0] + FLY[1] * .6, S = g.S0 + (g.S1 - g.S0) * p;
     // без курсора лампа держится у бегунка, а над журналом медленно идёт вслед за скроллом
-    const goalX = mouse ? mouse.x : inMag ? W * (.5 + .34 * Math.sin(now * 2.1)) : cx - W * .10, goalY = mouse ? mouse.y : inMag ? H * .3 : Math.min(S + H * .16, H * .72);
+    const goalX = mouse ? mouse.x : inMag ? W * (.5 + .34 * Math.sin((now + leaf) * 2.1)) : cx - W * .10, goalY = mouse ? mouse.y : inMag ? H * .3 : Math.min(S + H * .16, H * .72);
     if (oldS === null) { lamp.x = goalX; lamp.y = goalY; }
     const f = calm.matches ? 1 : 1 - Math.pow(.91, dt); let busy = ease(lamp, 'x', goalX, f); busy = ease(lamp, 'y', goalY, f) || busy;
     oldS = S;
-    if (magazine) { const m = mouse && !calm.matches && now >= FLIP[0] - .35 && mouse.x > W * .72 && mouse.y > H * .55 ? 1 : 0; if (corner !== m) { corner = Math.abs(m - corner) < .004 ? m : corner + (m - corner) * f * .9; busy = true; } }
+    if (magazine) { const m = mouse && !calm.matches && now >= FLY[0] + FLY[1] - .02 && spread < LAST && mouse.x > W * .72 && mouse.y > H * .55 ? 1 : 0; if (corner !== m) { corner = Math.abs(m - corner) < .004 ? m : corner + (m - corner) * f * .9; busy = true; } }
+    if (leaf !== spread) { const d = spread - leaf, v = dt * 16.7 / TURN * Math.max(1, Math.abs(d)); leaf = calm.matches || Math.abs(d) <= v ? spread : leaf + Math.sign(d) * v; busy = true; }
     title.parentElement.style.opacity = 1 - smooth(.10, .30, p);   // надпись обложки гаснет в начале скролла
     if (busy || now !== drawn) { if (magazine) approach(now); if (now < FLY[0] + FLY[1] * .73 || drawn < 0) draw(p); if (magazine) fly(now); drawn = now; }
     if (busy || now !== to) wake();
   };
   const wake = () => { raf ||= requestAnimationFrame(tick); };
-  const stage = document.getElementById('stage');
   stage.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = stage.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; wake(); });
   stage.addEventListener('pointerleave', () => { mouse = null; wake(); });
-  // щелчок по правой или левой странице перелистывает журнал
-  stage.addEventListener('click', e => { if (!magazine || now < FLY[0] + FLY[1] || e.target.closest('a')) return;
-    const dir = e.clientX > innerWidth * (g.tall ? .35 : .5) ? 1 : -1, i = clamp(Math.round((now - FLIP[0]) / (FLIP[1] * 1.12)) + dir, 0, 3), to = i ? FLIP[0] + FLIP[1] * (1.12 * i - .12) + .04 : FLIP[0] - .15;
-    scrollTo({ top: hero.offsetTop + to / TOTAL * (hero.offsetHeight - g.H), behavior: calm.matches ? 'auto' : 'smooth' }); });
+  // журнал листают стрелки, щелчок по странице, смахивание и клавиши ← →
+  const opened = () => magazine && now >= FLY[0] + FLY[1] * .985;
+  const go = to => { if (!opened()) return; spread = clamp(to, 0, LAST); marks(); wake(); };
+  const marks = () => { prevEl.disabled = spread === 0; nextEl.disabled = spread === LAST; dots.forEach((d, i) => d.setAttribute('aria-current', i === spread)); };
+  prevEl.onclick = () => go(spread - 1); nextEl.onclick = () => go(spread + 1); dots.forEach((d, i) => { d.onclick = () => go(i); }); marks();
+  let touch = null, swiped = 0;
+  stage.addEventListener('click', e => { if (e.target.closest('.mag-nav') || e.timeStamp - swiped < 400) return; go(spread + (e.clientX > innerWidth * (g.tall ? .35 : .5) ? 1 : -1)); });
+  stage.addEventListener('pointerdown', e => { touch = e.pointerType === 'mouse' ? null : e.clientX; });
+  stage.addEventListener('pointerup', e => { if (touch === null) return; const d = e.clientX - touch; touch = null; if (Math.abs(d) > 40) { swiped = e.timeStamp; go(spread - Math.sign(d)); } });
+  addEventListener('keydown', e => { if (!/^Arrow(Left|Right)$/.test(e.key) || e.target.closest('input') || stage.getBoundingClientRect().bottom < innerHeight * .6) return; go(spread + (e.key === 'ArrowRight' ? 1 : -1)); });
   layout(); tick(performance.now());
   try { magazine = await makeMagazine(pagesEl); } catch (e) { console.error(e); }
   if (!magazine) document.getElementById('hero-root').classList.add('short');

@@ -46,7 +46,7 @@
 #sizes .msg:empty{display:none}
 
 /* таблица */
-#sizes .all .in{padding-block:0 calc(clamp(1.75rem,3.4vw,2.75rem)*var(--up))}
+#sizes .all .in{padding-block:0 calc(clamp(16px,1.7vw,24px)*var(--up))}
 #sizes table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;table-layout:fixed}
 #sizes th,#sizes td{padding:calc(.625rem*var(--up)) .75rem;text-align:left;border-bottom:1px solid var(--line);transition:background .3s,color .3s}
 #sizes thead th{font-weight:400;font-size:var(--small);line-height:1.45;vertical-align:bottom;color:var(--text2)}
@@ -57,15 +57,16 @@
 @media(max-width:600px){#sizes th,#sizes td{padding:.5625rem .375rem}}
 
 /* мерки */
-#sizes .how{color:#f2f2f2;padding-block:calc(var(--melt)*.8) calc(var(--air)*.5);background:linear-gradient(180deg,#c5c1bd calc(var(--melt)*0),#c3bfbb calc(var(--melt)*0.12),#bcb8b4 calc(var(--melt)*0.25),#b2aeab calc(var(--melt)*0.38),#a7a4a2 calc(var(--melt)*0.5),#9c9a98 calc(var(--melt)*0.62),#92908f calc(var(--melt)*0.75),#8b8988 calc(var(--melt)*0.88),#88827f calc(var(--melt)*1))}
-#sizes .how .in{padding-block:calc(clamp(1.75rem,3.4vw,2.75rem)*var(--up));display:grid;grid-template-columns:minmax(0,calc(12.5rem*var(--up))) minmax(0,1fr);gap:1.125rem clamp(1.75rem,5vw,4rem);align-items:center}
+/* отдельная плашка под таблицей */
+#sizes .how{width:min(var(--shell),calc(100% - 2*var(--side)));margin:0 auto;padding:calc(clamp(1.5rem,3.4vw,3rem)*var(--up));border-radius:var(--r-panel);background:var(--bg2);color:#f2f2f2}
+#sizes .how .in{width:100%;display:grid;grid-template-columns:minmax(0,calc(12.5rem*var(--up))) minmax(0,1fr);gap:1.125rem clamp(1.75rem,5vw,4rem);align-items:center}
 #sizes .how svg{width:100%;height:auto;display:block}
 #sizes .how p{margin:0 0 .625rem;max-width:65ch}
 #sizes .how p:last-child{margin:0}
 @media(max-width:760px){#sizes .duo,#sizes .how .in{grid-template-columns:minmax(0,1fr)}#sizes .how svg{max-width:8.75rem}}
 /* низкие экраны: телефон боком, маленький ноутбук */
 @media(max-height:620px){#sizes .top .in{padding-block:calc(var(--head) + 1.5rem) .75rem}#sizes .find .in{padding-bottom:1rem}}
-#sizes{background:linear-gradient(180deg,#88827f calc(var(--melt)*0),#8a8581 calc(var(--melt)*0.12),#928c89 calc(var(--melt)*0.25),#9c9693 calc(var(--melt)*0.38),#a6a29e calc(var(--melt)*0.5),#b1ada9 calc(var(--melt)*0.62),#bbb7b3 calc(var(--melt)*0.75),#c3bebb calc(var(--melt)*0.88),#c5c1bd calc(var(--melt)*1));color:var(--text);font-size:var(--body)}
+#sizes{background:var(--bg);color:var(--text);font-size:var(--body);padding-bottom:var(--air)}
 #sizes .title{margin:0}
 #sizes thead th:nth-child(4){text-wrap:balance}
 @media(max-width:600px){#sizes thead th{font-size:.8125rem}#sizes .card{padding-inline:10px}#sizes .card h3,#sizes .note{padding-inline:6px}}

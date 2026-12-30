@@ -5,8 +5,8 @@
 @media(min-width:2400px){#hero-root{--up:1.42}}
 @media(min-width:3000px){#hero-root{--up:1.7}}
 #hero-root [hidden]{display:none!important}
-#hero-root .hero{height:900vh;height:900lvh;position:relative}
-#hero-root .stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:var(--bg-page)}
+#hero-root .hero{height:600vh;height:600lvh;position:relative}
+#hero-root .stage{position:sticky;top:var(--head);height:calc(100vh - var(--head));height:calc(100lvh - var(--head));overflow:hidden;background:var(--bg-page)}
 #hero-root .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hero-root .name{position:absolute;left:clamp(20px,6.2vw,calc(120px*var(--up)));--low:clamp(28px,12vh,calc(130px*var(--up)));bottom:var(--low);bottom:calc(100lvh - 100svh + var(--low));color:#DDD6CF;pointer-events:none;text-transform:uppercase}
 #hero-root .name h1{margin:0 0 .16em -.02em;font:200 var(--size,18vw)/.95 'Sofia Sans Extra Condensed',sans-serif;letter-spacing:.005em}
@@ -24,7 +24,7 @@
 #hero-root .text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* Запасной вид, если WebGL недоступен: фото и текст без анимации */
 #hero-root.plain .hero,#hero-root.short .hero{height:360vh}
-#hero-root.plain .hero{height:100vh}
+#hero-root.plain .hero{height:calc(100vh - var(--head))}
 #hero-root.plain canvas{display:none}
 #hero-root.plain .stage{background-image:var(--photo);background-size:cover;background-position:45% 20%;background-color:#34383E}
 #hero-root.plain .stage::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 30%,#0B0C0E 92%)}
@@ -33,3 +33,20 @@
 #hero-root .name{left:var(--side)}
 /* тень под журналом тает раньше, чем кончается экран */
 #hero-root #pages{-webkit-mask-image:linear-gradient(#000 88%,rgb(0 0 0/.75) 91%,rgb(0 0 0/.3) 95%,transparent 99%);mask-image:linear-gradient(#000 88%,rgb(0 0 0/.75) 91%,rgb(0 0 0/.3) 95%,transparent 99%)}
+/* стрелки журнала: такие же, как у каталога */
+#hero-root .stage{touch-action:pan-y}
+#hero-root .mag-nav{position:absolute;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:6px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility .3s}
+#hero-root .mag-nav.on{opacity:1;visibility:visible}
+#hero-root .mag-nav button{height:calc(44px*var(--up));padding:0;border:0;border-radius:var(--r-control);background:none;color:#f5f5f5;cursor:pointer;pointer-events:auto}
+#hero-root .mag-nav .step{width:calc(44px*var(--up));display:grid;place-items:center;background:#3a3a3a;transition:background .2s,opacity .2s}
+#hero-root .mag-nav .step:hover{background:#1f1a17}
+#hero-root .mag-nav .step:disabled{opacity:.4;background:#3a3a3a;cursor:default}
+#hero-root .mag-nav svg{width:calc(20px*var(--up));height:calc(20px*var(--up));fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#hero-root .mag-dots{display:flex}
+#hero-root .mag-dots button{width:calc(24px*var(--up));display:grid;place-items:center}
+#hero-root .mag-dots button::before{content:"";width:8px;height:8px;border-radius:4px;background:#f5f5f5;opacity:.5;transition:width .3s,opacity .3s}
+#hero-root .mag-dots button[aria-current=true]::before{width:20px;opacity:1}
+#hero-root .mag-nav button:focus-visible{outline:2px solid #f5f5f5;outline-offset:2px}
+#hero-root.plain .mag-nav,#hero-root.short .mag-nav{display:none}
+/* главный экран начинается под меню */
+#top{padding-top:var(--head);background:#88827f}
