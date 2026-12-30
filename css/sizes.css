@@ -71,3 +71,5 @@
 #sizes thead th:nth-child(4){text-wrap:balance}
 @media(max-width:600px){#sizes thead th{font-size:.8125rem}#sizes .card{padding-inline:10px}#sizes .card h3,#sizes .note{padding-inline:6px}}
 #sizes .how h3{color:#f8f8f8}
+@media(max-width:600px){#sizes thead th:nth-child(4){width:31%}}
+@media(max-width:350px){#sizes thead th{font-size:.75rem;padding-inline:.25rem}#sizes td,#sizes tbody th{padding-inline:.25rem}}

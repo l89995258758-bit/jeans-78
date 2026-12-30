@@ -13,7 +13,7 @@ const TURN = 900, LAST = 3;                              // журнал лис�
 const hero = document.getElementById('hero'), title = document.getElementById('name'), cloth = document.getElementById('cloth'), metal = document.getElementById('metal');
 const gl = cloth.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: false });
 const ctx = metal.getContext('2d');
-const plain = () => { document.documentElement.style.setProperty('--photo', `url(${SRC.man})`); document.getElementById('hero-root').classList.add('plain'); };
+const plain = () => { document.documentElement.style.setProperty('--photo', `url(${SRC.man})`); document.getElementById('hero-root').classList.add('plain'); window.siteReady?.(); };
 
 const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const FS = `
@@ -329,7 +329,7 @@ async function start() {
     const W = cloth.clientWidth, H = cloth.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2, Math.max(1, Math.sqrt(6e6 / (W * H)))), tall = W < H * .9;
     const cx = W * (tall ? .59 : .57), sc = tall ? clamp(H / 1024 * .72, .5, 1) : Math.max(H / 1024, W * .52 / 890, cx / 890);
     const q = tall ? clamp(sc * .82, .45, 1) : clamp(sc, .4, 2);
-    g = { W, H, dpr, tall, cx, sc, q, oy: tall ? 24 : 8, L: H * .11, Yw: 222 * sc, drop: H * .5, far: [.42, .62], P: [.02, .15], firm: [300 * sc, 170 * sc] };
+    g = { W, H, dpr, tall, low: !tall && H < 440, cx, sc, q, oy: tall ? 24 : 8, L: H * .11, Yw: 222 * sc, drop: H * .5, far: [.42, .62], P: [.02, .15], firm: [300 * sc, 170 * sc] };
     g.Ls = Math.min(H * .37, 420 * q); g.S0 = g.Yw + .13 * g.Ls + 74 * q; g.S1 = H * 1.005 - g.oy;
     // насколько широко расходятся половины: слева меньше, чтобы осталось место названию
     const reach = E(g.S1 - g.Yw);
@@ -418,7 +418,8 @@ async function start() {
   let magazine = null, corner = 0, spread = 0, leaf = 0; const mix = (a, b, t) => a + (b - a) * t;
   const navEl = document.getElementById('mag-nav'), prevEl = document.getElementById('mag-prev'), nextEl = document.getElementById('mag-next'), dots = [...navEl.querySelectorAll('.mag-dots button')];
   function controls(on, edge) {                          // стрелки стоят под журналом, посередине свободного места
-    navEl.classList.toggle('on', on); const h = navEl.offsetHeight, free = g.H - edge - h;
+    navEl.classList.toggle('on', on); navEl.classList.toggle('side', g.low); const h = navEl.offsetHeight, free = g.H - edge - h;
+    if (g.low) { navEl.style.top = `${(g.H - h) / 2}px`; return; }      // телефон боком: стрелки по сторонам журнала
     navEl.style.top = `${edge + (g.tall ? Math.min(32, free / 2) : free * .5)}px`;
   }
   function approach(at) {                                // положение камеры
@@ -429,7 +430,7 @@ async function start() {
   function fly(at) {
     const { W, H, dpr, photo: f, tall, view: V } = g, m = clamp((at - FLY[0]) / FLY[1], 0, 1), kp = f.h / 1111;
     const px = kp * V.z, ox = f.x * V.z + V.x, oy = f.y * V.z + V.y, turn = smooth(.64, .98, m), s0 = 296 * px / (8 / 7) * 1.1;
-    const s1 = tall ? Math.min(W * .93, H * .72 / (8 / 7)) : Math.min(W * .455, Math.min(H * .82, H - 148) / (8 / 7)), x1 = tall ? (W - s1) / 2 : W / 2;
+    const s1 = tall ? Math.min(W * .93, H * .72 / (8 / 7)) : g.low ? Math.min((W - 180) / 2, (H - 36) / (8 / 7)) : Math.min(W * .455, Math.min(H * .82, H - 148) / (8 / 7)), x1 = tall ? (W - s1) / 2 : W / 2;
     const x = mix(ox + 857 * px, x1, turn), y = mix(oy + 761 * px, H * .5, turn), s = mix(s0, s1, turn);
     shadeEl.style.opacity = smooth(.57, .70, m); cloth.style.visibility = metal.style.visibility = m > .72 ? 'hidden' : '';
     // если вернуться вверх, журнал сам складывается на первый разворот
@@ -450,8 +451,8 @@ async function start() {
   let lamp = { x: 0, y: 0 }, mouse = null, oldS = null, time = 0;
   const ease = (o, k, to, f) => { const d = to - o[k]; o[k] = Math.abs(d) < .0008 * (k === 'x' || k === 'y' ? Math.max(1, Math.abs(to)) : 1) ? to : o[k] + d * f; return o[k] !== to; };
   const tick = t => {
-    raf = 0; const to = goal(), { W, H, cx } = g, dt = clamp((t - time) / 16.7, .2, 3) || 1; time = t;
-    now = now === null || calm.matches || Math.abs(to - now) < .0004 ? to : now + (to - now) * SMOOTH;
+    raf = 0; const to = goal(), { W, H, cx } = g, dt = clamp((t - time) / 16.7, .1, 12) || 1; time = t;
+    now = now === null || calm.matches || Math.abs(to - now) < .0004 ? to : now + (to - now) * (1 - Math.pow(1 - SMOOTH, dt));   // одинаково плавно при 30, 60 и 120 кадрах
     const p = clamp(now / ZIP, 0, 1), inMag = now > FLY[0] + FLY[1] * .6, S = g.S0 + (g.S1 - g.S0) * p;
     // без курсора лампа держится у бегунка, а над журналом медленно идёт вслед за скроллом
     const goalX = mouse ? mouse.x : inMag ? W * (.5 + .34 * Math.sin((now + leaf) * 2.1)) : cx - W * .10, goalY = mouse ? mouse.y : inMag ? H * .3 : Math.min(S + H * .16, H * .72);
@@ -478,6 +479,10 @@ async function start() {
   stage.addEventListener('pointerup', e => { if (touch === null) return; const d = e.clientX - touch; touch = null; if (Math.abs(d) > 40) { swiped = e.timeStamp; go(spread - Math.sign(d)); } });
   addEventListener('keydown', e => { if (!/^Arrow(Left|Right)$/.test(e.key) || e.target.closest('input') || stage.getBoundingClientRect().bottom < innerHeight * .6) return; go(spread + (e.key === 'ArrowRight' ? 1 : -1)); });
   layout(); tick(performance.now());
+  // первый экран нарисован: ждём шрифты и убираем кружок загрузки
+  await Promise.race([document.fonts.ready, new Promise(ok => setTimeout(ok, 4000))]);
+  await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))); window.siteReady?.();
+  await new Promise(ok => setTimeout(ok, 600));           // журнал готовим после того, как кружок плавно исчез
   try { magazine = await makeMagazine(pagesEl); } catch (e) { console.error(e); }
   if (!magazine) document.getElementById('hero-root').classList.add('short');
   drawn = -1; wake();

@@ -40,7 +40,7 @@ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;width:min(va
 @container (min-width:3000px){#shops .grid{--shell:2500px;--k:1.42}}
 @container (min-width:3600px){#shops .grid{--shell:2900px;--k:1.65}}
 /* ноутбуки и планшеты горизонтально */
-@container (max-width:1339px){
+@container (max-width:1420px){
   #shops .grid{gap:20px}
   #shops .card{padding:24px}
   #shops .long{display:none}#shops .short{display:inline}

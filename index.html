@@ -31,8 +31,30 @@ if (METRIKA_ID) {
 }
 }
 </script>
+<!-- экран загрузки: кружок крутится, пока не готов первый экран (сигнал siteReady даёт js/hero.js) -->
+<style>
+#loader{display:none}
+.loading{overflow:hidden}
+.loading #loader,#loader.done{display:grid}
+#loader{position:fixed;inset:0;z-index:1000;place-items:center;background:#88827f;transition:opacity .5s}
+#loader.done{opacity:0;pointer-events:none}
+#loader i{width:48px;height:48px;border-radius:50%;border:2px solid rgb(245 245 245/.28);border-top-color:#f5f5f5;animation:loader 1s linear infinite!important}
+@keyframes loader{to{transform:rotate(1turn)}}
+</style>
+<script>
+{
+  const root = document.documentElement; root.classList.add('loading');
+  window.siteReady = () => {
+    if (!root.classList.contains('loading')) return;
+    const el = document.getElementById('loader'); el.classList.add('done'); root.classList.remove('loading');
+    setTimeout(() => el.remove(), 700);
+  };
+  setTimeout(() => window.siteReady(), 45000);   // страховка: если что-то не загрузилось, сайт всё равно откроется
+}
+</script>
 </head>
 <body>
+<div id="loader" role="status" aria-label="Страница загружается"><i></i></div>
 <a class="skip" href="#shops">К магазинам и каталогу</a>
 <header class="site-head" id="site-head">
   <div class="site-row">
@@ -157,7 +179,7 @@ if (METRIKA_ID) {
 <script src="js/origin.js"></script>
 <script src="js/catalog.js"></script>
 <script src="js/sizes.js"></script>
-<script src="js/hero-images.js"></script>
-<script src="js/hero.js"></script>
+<script src="js/hero-images.js" onerror="siteReady()"></script>
+<script src="js/hero.js" onerror="siteReady()"></script>
 </body>
 </html>

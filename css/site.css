@@ -20,6 +20,7 @@
 @media(min-width:3000px){:root{--shell:2500px;--up:1.7}}
 @media(min-width:3600px){:root{--shell:2900px;--up:2}}
 @media(max-width:720px){:root{--r-panel:14px}}
+@media(max-height:480px){:root{--air:92px}}   /* телефон боком */
 @media(min-width:901px) and (max-height:820px){:root{--air:136px}}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:#88827f}

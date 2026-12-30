@@ -1,12 +1,12 @@
 {
 /* Шапка: над главным экраном стоит всегда (он начинается под ней), дальше при прокрутке вниз прячется, вверх – возвращается */
-const head = document.getElementById('site-head'), burger = document.getElementById('burger'), hero = document.getElementById('hero');
+const head = document.getElementById('site-head'), burger = document.getElementById('burger'), hero = document.getElementById('hero'), stage = document.getElementById('stage');   // высоты сцены не зависят от панелей браузера
 let last = scrollY, turn = scrollY;
 const menu = open => { head.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); };
 const onScroll = () => {
   const y = Math.max(0, scrollY);
   if ((y > last) !== (last > turn)) turn = last;          // сменилось направление
-  if (y <= hero.offsetTop + hero.offsetHeight - innerHeight + 40 || turn - y > 24) head.classList.remove('away');
+  if (y <= hero.offsetTop + hero.offsetHeight - stage.offsetHeight - head.offsetHeight + 40 || turn - y > 24) head.classList.remove('away');
   else if (y - turn > 24) { head.classList.add('away'); menu(false); }
   last = y;
 };

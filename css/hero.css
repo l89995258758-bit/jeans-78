@@ -50,3 +50,5 @@
 #hero-root.plain .mag-nav,#hero-root.short .mag-nav{display:none}
 /* главный экран начинается под меню */
 #top{padding-top:var(--head);background:#88827f}
+#hero-root .mag-nav.side{justify-content:space-between;padding-inline:var(--side)}
+#hero-root .mag-nav.side .mag-dots{display:none}
