@@ -21,7 +21,7 @@ const play=()=>{
   run.forEach(a=>a.cancel());run=[];
   if(calm.matches)return;
   const g=$('grid'),st=$('stage'),w=st.clientWidth;
-  const cx=w/2,cy=Math.min(st.offsetHeight,innerHeight*.8)/2;
+  const cx=w/2,cy=Math.min(st.offsetHeight,VIEW.S*.8)/2;
   st.style.perspective='1300px';st.style.perspectiveOrigin=`${cx}px ${cy}px`;
   g.classList.add('fly');
   const flights=[...g.children].map((c,i)=>{
@@ -50,8 +50,8 @@ const show=()=>{shown=true;$('grid').classList.remove('wait');play()};
 const check=()=>{
   if(calm.matches)return;
   const top=$('stage').getBoundingClientRect().top;
-  if(!shown&&top<innerHeight*.6)show();
-  else if(shown&&top>=innerHeight)wait();
+  if(!shown&&top<VIEW.S*.6)show();
+  else if(shown&&top>=VIEW.B)wait();
 };
 addEventListener('scroll',check,{passive:true});addEventListener('resize',check);
 if(!shown)wait();check();

@@ -26,9 +26,9 @@
 @container (max-width:1200px){#origin .map{box-shadow:none}}
 @container (max-width:640px){#origin .lands{margin:20px 0 16px}}
 /* низкие ноутбуки: ширины хватает, высоты нет */
-@media (min-width:901px) and (max-height:820px){#origin .from{--lead:var(--body)}#origin .head p{max-width:80ch}#origin .lands{margin:14px 0}}
-@media (min-width:901px) and (max-height:700px){#origin .from{--title:clamp(2.125rem,1.7rem + 1.2cqw,3rem)}#origin .lands{margin:12px 0}}
-@media (max-width:600px) and (max-height:760px){#origin .from{}#origin .lands{margin:16px 0 12px}}
+@media (min-width:901px){.h820 #origin .from{--lead:var(--body)}.h820 #origin .head p{max-width:80ch}.h820 #origin .lands{margin:14px 0}}
+@media (min-width:901px){.h700 #origin .from{--title:clamp(2.125rem,1.7rem + 1.2cqw,3rem)}.h700 #origin .lands{margin:12px 0}}
+@media (max-width:600px){.h760 #origin .from{}.h760 #origin .lands{margin:16px 0 12px}}
 #origin .map svg{display:block;width:100%;height:auto}
 /* светлая подложка, чтобы пунктир читался и на тёмных странах */
 #origin .st{fill:none;stroke:var(--dark);stroke-width:2;stroke-dasharray:8 5}

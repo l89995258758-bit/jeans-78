@@ -20,8 +20,8 @@
 @media(min-width:3000px){:root{--shell:2500px;--up:1.7}}
 @media(min-width:3600px){:root{--shell:2900px;--up:2}}
 @media(max-width:720px){:root{--r-panel:14px}}
-@media(max-height:480px){:root{--air:92px}}   /* телефон боком */
-@media(min-width:901px) and (max-height:820px){:root{--air:136px}}
+:root.h480{--air:92px}   /* телефон боком */
+@media(min-width:901px){:root.h820{--air:136px}}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:#88827f}
 html,body{max-width:100%;overflow-x:clip}
@@ -31,8 +31,10 @@ body{margin:0;background:#88827f;color:#1f1a17;font:400 16px/1.5 Manrope,"Segoe 
 .skip:focus{top:16px}
 
 /* шапка */
-.site-head{position:fixed;inset:0 0 auto;z-index:100;color:#f5f5f5;background:rgb(58 58 58/.995);transition:transform .35s ease,background-color .3s}
-.site-head.away:not(:has(:focus-visible)){transform:translateY(-101%)}
+.site-head{position:fixed;inset:0 0 auto;z-index:100;color:#f5f5f5;background:rgb(58 58 58/.995);transition:transform .35s ease,opacity .35s ease}
+.site-head.away:not(:has(:focus-visible)){transform:translateY(-101%);opacity:0}
+/* фон меню продолжается вверх, под адресную строку телефона */
+.site-head::before{content:"";position:absolute;inset:auto 0 100%;height:160px;background:#3a3a3a}
 .site-row{width:min(var(--shell),calc(100% - 2*var(--side)));margin:auto;min-height:var(--head);display:flex;align-items:center;justify-content:space-between;gap:24px}
 .logo{font:300 calc(32px*var(--up))/1 'Sofia Sans Extra Condensed',Arial,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:inherit;text-decoration:none;white-space:nowrap;padding:8px 0}
 .site-nav{display:flex;gap:calc(32px*var(--up))}

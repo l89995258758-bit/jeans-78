@@ -65,7 +65,8 @@
 #sizes .how p:last-child{margin:0}
 @media(max-width:760px){#sizes .duo,#sizes .how .in{grid-template-columns:minmax(0,1fr)}#sizes .how svg{max-width:8.75rem}}
 /* низкие экраны: телефон боком, маленький ноутбук */
-@media(max-height:620px){#sizes .top .in{padding-block:calc(var(--head) + 1.5rem) .75rem}#sizes .find .in{padding-bottom:1rem}}
+.h620 #sizes .top .in{padding-block:calc(var(--head) + 1.5rem) .75rem}
+.h620 #sizes .find .in{padding-bottom:1rem}
 #sizes{background:var(--bg);color:var(--text);font-size:var(--body);padding-bottom:var(--air)}
 #sizes .title{margin:0}
 #sizes thead th:nth-child(4){text-wrap:balance}

@@ -303,6 +303,7 @@ async function start() {
     x.globalCompositeOperation = 'multiply'; x.fillStyle = 'rgb(246,235,226)'; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'destination-in'; x.drawImage(img, 0, 0); return c; };
   const button = warm(button0), body = warm(body0), pull = warm(pull0);
   let g = {};                                            // геометрия текущего экрана
+  const stage = document.getElementById('stage'), headEl = document.getElementById('site-head');   // сцена начинается под меню
   const E = d => d > 0 ? d - g.L * (1 - Math.exp(-d / g.L)) : 0;
   // куда попадает точка застёгнутых джинсов (u от молнии, s сверху; i: 0 — левая половина, 1 — правая)
   // пояс и полоса ткани у края жёсткие, поэтому пуговица и петля держатся на своих местах
@@ -326,10 +327,11 @@ async function start() {
   }
 
   function layout() {
-    const W = cloth.clientWidth, H = cloth.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2, Math.max(1, Math.sqrt(6e6 / (W * H)))), tall = W < H * .9;
+    const W = cloth.clientWidth, H = cloth.clientHeight, Hv = Math.min(H, VIEW.S - headEl.offsetHeight), dpr = Math.min(devicePixelRatio || 1, 2, Math.max(1, Math.sqrt(6e6 / (W * H)))), tall = W < H * .9;
     const cx = W * (tall ? .59 : .57), sc = tall ? clamp(H / 1024 * .72, .5, 1) : Math.max(H / 1024, W * .52 / 890, cx / 890);
     const q = tall ? clamp(sc * .82, .45, 1) : clamp(sc, .4, 2);
-    g = { W, H, dpr, tall, low: !tall && H < 440, cx, sc, q, oy: tall ? 24 : 8, L: H * .11, Yw: 222 * sc, drop: H * .5, far: [.42, .62], P: [.02, .15], firm: [300 * sc, 170 * sc] };
+    g = { W, H, Hv, dpr, tall, low: !tall && Hv < 440,   // Hv – видимая высота, когда панели браузера открыты
+       cx, sc, q, oy: tall ? 24 : 8, L: H * .11, Yw: 222 * sc, drop: H * .5, far: [.42, .62], P: [.02, .15], firm: [300 * sc, 170 * sc] };
     g.Ls = Math.min(H * .37, 420 * q); g.S0 = g.Yw + .13 * g.Ls + 74 * q; g.S1 = H * 1.005 - g.oy;
     // насколько широко расходятся половины: слева меньше, чтобы осталось место названию
     const reach = E(g.S1 - g.Yw);
@@ -350,7 +352,7 @@ async function start() {
     const { W, H, dpr, q, sc, cx, tall } = g, left = title.parentElement.offsetLeft, room = cx - g.Ls * .366 / 2 - 26 - left, free = cx - 32 * q - 10 - left;
     const wide = (t, z) => { lc.font = `${WEIGHT} ${z}px ${FACE}`; lc.letterSpacing = `${.005 * z}px`; return lc.measureText(t).width; };
     lc.setTransform(1, 0, 0, 1, 0, 0); lc.fillStyle = '#000'; lc.fillRect(0, 0, label.width, label.height); lc.scale(dpr, dpr);
-    title.style.setProperty('--size', `${Math.min((tall ? free : room) / wide(tall ? 'ДЖИНСЫ' : NAME, 100) * 100, H * (H < 620 ? .25 : .30))}px`);
+    title.style.setProperty('--size', `${Math.min((tall ? free : room) / wide(tall ? 'ДЖИНСЫ' : NAME, 100) * 100, g.Hv * (g.Hv < 620 ? .25 : .30))}px`);
     // самое длинное слово подписи не заходит на молнию, даже если в системе крупный шрифт
     lc.font = '400 100px Manrope'; lc.letterSpacing = tall ? '3px' : '14px'; title.parentElement.style.maxWidth = tall ? `${free + 6}px` : ''; title.parentElement.style.setProperty('--fit', `${(tall ? free : room) / lc.measureText('СОВРЕМЕННЫЙ').width * 100}px`);
     title.lastElementChild.style.display = tall ? 'block' : 'inline';
@@ -418,17 +420,17 @@ async function start() {
   let magazine = null, corner = 0, spread = 0, leaf = 0; const mix = (a, b, t) => a + (b - a) * t;
   const navEl = document.getElementById('mag-nav'), prevEl = document.getElementById('mag-prev'), nextEl = document.getElementById('mag-next'), dots = [...navEl.querySelectorAll('.mag-dots button')];
   function controls(on, edge) {                          // стрелки стоят под журналом, посередине свободного места
-    navEl.classList.toggle('on', on); navEl.classList.toggle('side', g.low); const h = navEl.offsetHeight, free = g.H - edge - h;
-    if (g.low) { navEl.style.top = `${(g.H - h) / 2}px`; return; }      // телефон боком: стрелки по сторонам журнала
+    navEl.classList.toggle('on', on); navEl.classList.toggle('side', g.low); const h = navEl.offsetHeight, free = g.Hv - edge - h;
+    if (g.low) { navEl.style.top = `${(g.Hv - h) / 2}px`; return; }      // телефон боком: стрелки по сторонам журнала
     navEl.style.top = `${edge + (g.tall ? Math.min(32, free / 2) : free * .5)}px`;
   }
   function approach(at) {                                // положение камеры
-    const { W, H, photo: f, tall } = g, m = clamp((at - FLY[0]) / FLY[1], 0, 1), kp = f.h / 1111, e = smooth(0, .56, m);
+    const { W, Hv: H, photo: f, tall } = g, m = clamp((at - FLY[0]) / FLY[1], 0, 1), kp = f.h / 1111, e = smooth(0, .56, m);
     const z1 = Math.max(Math.min(H * .80 / (368 * kp), W * .92 / (530 * kp)), 1.35), z = Math.pow(z1, e), way = z1 > 1 ? (z - 1) / (z1 - 1) : e;
     const cx = f.x + 871 * kp, cy = f.y + 717 * kp; g.part = W * (tall ? .34 : .07) * smooth(.04, .50, m); g.view = { z, x: mix(cx, W * .5, way) - cx * z, y: mix(cy, H * .5, way) - cy * z };
   }
   function fly(at) {
-    const { W, H, dpr, photo: f, tall, view: V } = g, m = clamp((at - FLY[0]) / FLY[1], 0, 1), kp = f.h / 1111;
+    const { W, H: full, Hv: H, dpr, photo: f, tall, view: V } = g, m = clamp((at - FLY[0]) / FLY[1], 0, 1), kp = f.h / 1111;
     const px = kp * V.z, ox = f.x * V.z + V.x, oy = f.y * V.z + V.y, turn = smooth(.64, .98, m), s0 = 296 * px / (8 / 7) * 1.1;
     const s1 = tall ? Math.min(W * .93, H * .72 / (8 / 7)) : g.low ? Math.min((W - 180) / 2, (H - 36) / (8 / 7)) : Math.min(W * .455, Math.min(H * .82, H - 148) / (8 / 7)), x1 = tall ? (W - s1) / 2 : W / 2;
     const x = mix(ox + 857 * px, x1, turn), y = mix(oy + 761 * px, H * .5, turn), s = mix(s0, s1, turn);
@@ -438,13 +440,12 @@ async function start() {
     const shown = leaf * smooth(.82, .99, m), flips = [0, 1, 2].map(i => smooth(0, 1, clamp(shown - i, 0, 1)));
     if (leaf === spread && spread < LAST) flips[spread] = corner * .2;
     controls(m > .985, H * .5 + s1 * 4 / 7);
-    magazine({ W, H, dpr, x, y, scale: s, ry: Math.PI * (1 - turn), roll: -.27 * (1 - turn), tilt: .5 * (1 - turn), fold: .5 * (1 - turn), alpha: smooth(.52, .60, m), flips, lamp,
+    magazine({ W, H: full, dpr, x, y, scale: s, ry: Math.PI * (1 - turn), roll: -.27 * (1 - turn), tilt: .5 * (1 - turn), fold: .5 * (1 - turn), alpha: smooth(.52, .60, m), flips, lamp,
       pin: { x: ox, y: oy, k: px, lock: 1 - smooth(.62, .80, m) } });
     stage.style.cursor = m > .99 ? 'pointer' : '';
   }
 
   let drawn = -1, now = null, raf = 0;
-  const stage = document.getElementById('stage'), headEl = document.getElementById('site-head');   // сцена начинается под меню
   const goal = () => { const top = headEl.offsetHeight - hero.getBoundingClientRect().top, span = Math.max(1, hero.offsetHeight - g.H); return clamp(top / span, 0, 1) * (document.getElementById('hero-root').classList.contains('short') ? ZIP : TOTAL); };
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   // лампа идёт за курсором, а без него держится у бегунка
